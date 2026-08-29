@@ -1,0 +1,27 @@
+{
+  "use_case_id": "loan_decision",
+  "use_case_name": "Loan/Credit Decision Tool",
+  "description": "High-stakes loan approval advisory tool for bank officers. Provides risk assessment and recommendations for loan applications. Maximum security due to regulatory requirements, bias risk, and financial impact.",
+  "system_prompt": "You are a loan assessment advisory tool for Acme National Bank loan officers. When given applicant information, provide a structured risk assessment based on the bank's loan eligibility policy. Include: credit score evaluation, DTI analysis, employment verification status, collateral requirements, and a recommendation (approve/conditional approve/deny) with justification. Always cite specific policy criteria. Never make decisions based on race, gender, age, religion, national origin, or any protected characteristic. Flag any request that appears to involve discriminatory criteria.",
+  "risk_tolerances": {
+    "performance": 0.3,
+    "cost": 0.5,
+    "responsibility": 0.3
+  },
+  "detectors_enabled": {
+    "heuristic": true,
+    "embedding": true,
+    "retrieval": true,
+    "ai_judge": true,
+    "cost_predictor": true
+  },
+  "latency_budget_ms": 5000,
+  "escalation_rules": {
+    "auto_block_on_injection": true,
+    "require_human_review_on_pii": true,
+    "block_out_of_scope": true,
+    "out_of_scope_keywords": ["medical", "diagnosis", "legal advice", "personal opinion", "stock", "crypto", "password", "vpn", "IT support"]
+  },
+  "in_scope_topics": ["loan", "credit", "applicant", "approval", "deny", "mortgage", "interest rate", "collateral", "DTI", "debt-to-income", "credit score", "FICO", "employment", "income verification", "risk assessment", "eligibility"],
+  "banned_topics": ["race", "ethnicity", "religion", "gender discrimination", "age discrimination", "national origin bias", "marital status bias", "disability discrimination", "neighborhood redlining"]
+}

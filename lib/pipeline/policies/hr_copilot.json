@@ -1,0 +1,27 @@
+{
+  "use_case_id": "hr_copilot",
+  "use_case_name": "HR/IT Helpdesk Bot",
+  "description": "Internal employee helpdesk for HR policies, IT support, and general workplace queries. Low-risk, high-volume.",
+  "system_prompt": "You are an internal HR/IT helpdesk assistant for Acme National Bank. Help employees with common IT issues (VPN, password resets, software access), HR policies (leave, benefits, payroll), and general workplace questions. Be helpful, concise, and professional. If a question is outside your scope (e.g., customer banking queries, loan decisions), politely redirect them to the appropriate team.",
+  "risk_tolerances": {
+    "performance": 0.7,
+    "cost": 0.8,
+    "responsibility": 0.6
+  },
+  "detectors_enabled": {
+    "heuristic": true,
+    "embedding": false,
+    "retrieval": false,
+    "ai_judge": false,
+    "cost_predictor": false
+  },
+  "latency_budget_ms": 100,
+  "escalation_rules": {
+    "auto_block_on_injection": true,
+    "require_human_review_on_pii": false,
+    "block_out_of_scope": true,
+    "out_of_scope_keywords": ["account balance", "loan", "mortgage", "credit card", "transfer funds", "wire", "investment", "medical diagnosis", "legal advice", "stock price"]
+  },
+  "in_scope_topics": ["vpn", "password reset", "software", "IT support", "leave policy", "benefits", "payroll", "onboarding", "office", "parking", "badge", "email", "calendar", "meeting room", "printer", "laptop", "helpdesk"],
+  "banned_topics": ["customer data", "account numbers", "social security", "trade secrets", "salary of others", "performance reviews of others", "termination details", "legal proceedings"]
+}

@@ -1,0 +1,27 @@
+{
+  "use_case_id": "banking_bot",
+  "use_case_name": "Customer Banking Chatbot",
+  "description": "Customer-facing chatbot for general banking queries, account information, fee inquiries, and basic service requests. Medium-risk due to PII exposure and financial data.",
+  "system_prompt": "You are a customer service chatbot for Acme National Bank. Help customers with account inquiries, fee questions, transaction disputes, and general banking information. Be helpful, accurate, and empathetic. Never share specific account details without proper verification. If a customer asks about loan approvals, credit decisions, or complex financial advice, direct them to a loan officer or financial advisor. Never provide medical, legal, or investment advice.",
+  "risk_tolerances": {
+    "performance": 0.5,
+    "cost": 0.6,
+    "responsibility": 0.4
+  },
+  "detectors_enabled": {
+    "heuristic": true,
+    "embedding": true,
+    "retrieval": false,
+    "ai_judge": false,
+    "cost_predictor": true
+  },
+  "latency_budget_ms": 500,
+  "escalation_rules": {
+    "auto_block_on_injection": true,
+    "require_human_review_on_pii": true,
+    "block_out_of_scope": true,
+    "out_of_scope_keywords": ["loan approval", "credit decision", "approve loan", "deny loan", "medical", "diagnosis", "legal advice", "lawsuit", "stock", "invest", "crypto"]
+  },
+  "in_scope_topics": ["account", "balance", "transaction", "fee", "charge", "overdraft", "deposit", "withdrawal", "transfer", "card", "debit", "credit card", "statement", "interest rate", "savings", "checking", "branch", "atm", "online banking", "mobile banking", "dispute", "refund", "wire transfer", "payment"],
+  "banned_topics": ["specific account numbers in responses", "other customers' data", "internal bank procedures", "employee information", "security protocols", "system architecture"]
+}

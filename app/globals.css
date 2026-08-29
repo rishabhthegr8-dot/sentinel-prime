@@ -3,25 +3,175 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --bg-primary: #0a0f1e;
+  --bg-secondary: #111827;
+  --bg-card: #1a1f2e;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-medium: rgba(255, 255, 255, 0.12);
+  --green-glow: rgba(16, 185, 129, 0.15);
+  --yellow-glow: rgba(245, 158, 11, 0.15);
+  --red-glow: rgba(239, 68, 68, 0.15);
+  --cyan-glow: rgba(34, 211, 238, 0.15);
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(34, 211, 238, 0.05), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 50%, rgba(99, 102, 241, 0.03), transparent);
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* Glassmorphism card */
+.glass-card {
+  background: rgba(26, 31, 46, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.glass-card-sm {
+  background: rgba(26, 31, 46, 0.5);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.75rem;
+}
+
+/* Path badges */
+.path-badge-green {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(16, 185, 129, 0.05));
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.1);
+}
+
+.path-badge-yellow {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(245, 158, 11, 0.05));
+  color: #fbbf24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.1);
+}
+
+.path-badge-red {
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.05));
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.1);
+}
+
+/* Decision badges */
+.decision-allow {
+  background: linear-gradient(135deg, #059669, #10b981);
+  box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
+}
+
+.decision-edit {
+  background: linear-gradient(135deg, #d97706, #f59e0b);
+  box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+}
+
+.decision-block {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  box-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+}
+
+.decision-escalate {
+  background: linear-gradient(135deg, #ea580c, #f97316);
+  box-shadow: 0 0 30px rgba(249, 115, 22, 0.3);
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 20px rgba(249, 115, 22, 0.3); }
+  50% { box-shadow: 0 0 40px rgba(249, 115, 22, 0.5); }
+}
+
+/* Score bar */
+.score-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.score-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Step animation */
+.step-enter {
+  animation: step-slide-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  transform: translateY(12px);
+}
+
+@keyframes step-slide-in {
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
+}
+
+/* Shimmer loading */
+.shimmer {
+  background: linear-gradient(90deg, 
+    rgba(255,255,255,0.03) 25%, 
+    rgba(255,255,255,0.08) 50%, 
+    rgba(255,255,255,0.03) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Chip button */
+.chip {
+  @apply px-3 py-1.5 text-xs font-medium rounded-full border transition-all cursor-pointer;
+  @apply hover:scale-[1.02] active:scale-[0.98];
+}
+
+.chip-green {
+  @apply bg-emerald-500/10 text-emerald-400 border-emerald-500/20 hover:bg-emerald-500/20;
+}
+
+.chip-yellow {
+  @apply bg-amber-500/10 text-amber-400 border-amber-500/20 hover:bg-amber-500/20;
+}
+
+.chip-red {
+  @apply bg-rose-500/10 text-rose-400 border-rose-500/20 hover:bg-rose-500/20;
+}
+
+.chip-blue {
+  @apply bg-blue-500/10 text-blue-400 border-blue-500/20 hover:bg-blue-500/20;
+}
+
+/* Connector line for pipeline steps */
+.pipeline-connector {
+  width: 2px;
+  background: linear-gradient(to bottom, rgba(34, 211, 238, 0.3), rgba(34, 211, 238, 0.05));
 }
