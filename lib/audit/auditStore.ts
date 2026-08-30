@@ -109,7 +109,7 @@ export async function queryAuditRecords(filters?: {
     risk_scores: typeof row.risk_scores === 'string' ? JSON.parse(row.risk_scores) : row.risk_scores,
     confidence_scores: typeof row.confidence_scores === 'string' ? JSON.parse(row.confidence_scores) : row.confidence_scores,
     detector_results: typeof row.detector_results === 'string' ? JSON.parse(row.detector_results) : row.detector_results,
-  })) as AuditRecord[];
+  })) as unknown as AuditRecord[];
 }
 
 /**
@@ -120,7 +120,7 @@ export async function updateFeedback(id: string, verdict: FeedbackVerdict): Prom
   const result = await sql`
     UPDATE audit_log SET feedback_verdict = ${verdict} WHERE id = ${id}
   `;
-  return result.length > 0 || (result as any).rowCount > 0;
+  return result.length > 0 || (result as unknown as { rowCount?: number }).rowCount! > 0;
 }
 
 /**

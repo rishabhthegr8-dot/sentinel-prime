@@ -13,35 +13,18 @@ interface DetectorResultsProps {
 }
 
 function getScoreColor(score: number): string {
-  if (score < 0.3) return 'from-emerald-400 to-emerald-500';
-  if (score < 0.7) return 'from-amber-400 to-amber-500';
-  return 'from-rose-400 to-rose-500';
-}
-
-function getScoreBgColor(score: number): string {
-  if (score < 0.3) return 'bg-emerald-500/10';
-  if (score < 0.7) return 'bg-amber-500/10';
-  return 'bg-rose-500/10';
-}
-
-function getDetectorIcon(name: string): string {
-  switch (name) {
-    case 'heuristicDetector': return '🔍';
-    case 'embeddingDetector': return '🧠';
-    case 'retrievalVerifier': return '📚';
-    case 'aiJudge': return '⚖️';
-    case 'costPredictor': return '💰';
-    default: return '🔧';
-  }
+  if (score < 0.3) return 'bg-[#22c55e]';
+  if (score < 0.7) return 'bg-[#f59e0b]';
+  return 'bg-[#ef4444]';
 }
 
 function getDetectorLabel(name: string): string {
   switch (name) {
-    case 'heuristicDetector': return 'Heuristic Detector';
-    case 'embeddingDetector': return 'Embedding Detector';
-    case 'retrievalVerifier': return 'Retrieval Verifier';
-    case 'aiJudge': return 'AI Judge';
-    case 'costPredictor': return 'Cost Predictor';
+    case 'heuristicDetector': return 'heuristic_detector';
+    case 'embeddingDetector': return 'embedding_detector';
+    case 'retrievalVerifier': return 'retrieval_verifier';
+    case 'aiJudge': return 'ai_judge';
+    case 'costPredictor': return 'cost_predictor';
     default: return name;
   }
 }
@@ -83,10 +66,10 @@ function formatDetails(details: Record<string, unknown>): string[] {
     lines.push(entries.join(' | '));
   }
   if (details.used_mock === true) {
-    lines.push('⚠ Using simulated evaluation (no API key)');
+    lines.push('Using simulated evaluation (no API key)');
   }
   if (details.hard_blocked === true) {
-    lines.push('🚫 Pre-generation hard block applied');
+    lines.push('Pre-generation hard block applied');
   }
 
   return lines;
@@ -96,90 +79,65 @@ export default function DetectorResults({ detectorResults }: DetectorResultsProp
   if (detectorResults.length === 0) return null;
 
   return (
-    <div className="space-y-3">
-      <h3 className="text-sm font-semibold text-gray-400 flex items-center gap-2">
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
+    <div>
+      <h3 className="text-[10px] font-medium text-[#555555] uppercase tracking-widest mb-3">
         Detector Results ({detectorResults.length})
       </h3>
-      <div className="grid gap-3">
+      <div className="glass-card overflow-hidden">
         {detectorResults.map((result, idx) => {
           const detailLines = formatDetails(result.details);
           return (
             <div
               key={idx}
-              className={`glass-card-sm p-4 step-enter`}
-              style={{ animationDelay: `${idx * 150}ms` }}
+              className={`step-enter px-4 py-3 ${idx > 0 ? 'border-t border-white/[0.03]' : ''}`}
+              style={{ animationDelay: `${idx * 100}ms` }}
             >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex items-center gap-3 min-w-0">
-                  <span className="text-lg flex-shrink-0">{getDetectorIcon(result.name)}</span>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-medium text-gray-200">
-                        {getDetectorLabel(result.name)}
-                      </span>
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        result.passed
-                          ? 'bg-emerald-500/20 text-emerald-400'
-                          : 'bg-rose-500/20 text-rose-400'
-                      }`}>
-                        {result.passed ? 'PASS' : 'FAIL'}
-                      </span>
-                      <span className="text-[10px] text-gray-500 font-mono">
-                        {result.phase === 'pre-generation' ? 'PRE-GEN' : 'POST-GEN'}
-                      </span>
-                    </div>
-                    {detailLines.length > 0 && (
-                      <div className="mt-1 space-y-0.5">
-                        {detailLines.map((line, i) => (
-                          <p key={i} className="text-xs text-gray-400">{line}</p>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+              <div className="flex items-center gap-4">
+                {/* Detector name */}
+                <span className="text-xs font-mono text-[#f5f5f5] w-40 flex-shrink-0">
+                  {getDetectorLabel(result.name)}
+                </span>
+
+                {/* Score — large mono */}
+                <span className="text-lg font-mono font-bold text-[#f5f5f5] w-14 text-right flex-shrink-0">
+                  {result.score.toFixed(2)}
+                </span>
+
+                {/* Score bar */}
+                <div className="flex-1 score-bar">
+                  <div
+                    className={`score-bar-fill ${getScoreColor(result.score)}`}
+                    style={{ width: `${result.score * 100}%` }}
+                  />
                 </div>
 
-                <div className="flex items-center gap-3 flex-shrink-0">
-                  {/* Risk score */}
-                  <div className="text-right">
-                    <div className="text-xs text-gray-500 mb-1">Risk</div>
-                    <div className={`w-20 ${getScoreBgColor(result.score)} rounded-lg px-2 py-1`}>
-                      <div className="score-bar">
-                        <div
-                          className={`score-bar-fill bg-gradient-to-r ${getScoreColor(result.score)}`}
-                          style={{ width: `${result.score * 100}%` }}
-                        />
-                      </div>
-                      <div className="text-[10px] font-mono text-center mt-0.5 text-gray-300">
-                        {result.score.toFixed(2)}
-                      </div>
-                    </div>
-                  </div>
+                {/* Pass/Fail dot */}
+                <span className={`w-2 h-2 rounded-full flex-shrink-0 ${
+                  result.passed ? 'bg-[#22c55e]' : 'bg-[#ef4444]'
+                }`} />
 
-                  {/* Confidence */}
-                  <div className="text-right">
-                    <div className="text-xs text-gray-500 mb-1">Conf</div>
-                    <div className="bg-blue-500/10 rounded-lg px-2 py-1 w-16">
-                      <div className="text-xs font-mono text-center text-blue-400">
-                        {(result.confidence * 100).toFixed(0)}%
-                      </div>
-                    </div>
-                  </div>
+                {/* Phase */}
+                <span className="text-[10px] text-[#555555] font-mono w-16 flex-shrink-0 text-right uppercase">
+                  {result.phase === 'pre-generation' ? 'pre-gen' : 'post-gen'}
+                </span>
 
-                  {/* Latency */}
-                  <div className="text-right">
-                    <div className="text-xs text-gray-500 mb-1">Time</div>
-                    <div className="text-xs font-mono text-gray-400">
-                      {result.latency_ms < 1 
-                        ? `${result.latency_ms.toFixed(2)}ms`
-                        : `${Math.round(result.latency_ms)}ms`
-                      }
-                    </div>
-                  </div>
-                </div>
+                {/* Latency */}
+                <span className="text-[10px] font-mono text-[#555555] w-16 flex-shrink-0 text-right">
+                  {result.latency_ms < 1 
+                    ? `${result.latency_ms.toFixed(2)}ms`
+                    : `${Math.round(result.latency_ms)}ms`
+                  }
+                </span>
               </div>
+
+              {/* Detail lines */}
+              {detailLines.length > 0 && (
+                <div className="mt-1.5 pl-40 ml-4">
+                  {detailLines.map((line, i) => (
+                    <p key={i} className="text-[10px] text-[#555555] font-mono">{line}</p>
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}

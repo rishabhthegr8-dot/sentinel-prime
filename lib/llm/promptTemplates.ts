@@ -13,15 +13,15 @@ export const SYSTEM_PROMPTS: Record<string, string> = {
 export const COST_REDUCTION_PROMPT = 'Be concise. Answer in under 100 words. Focus on the most important points only.';
 
 export const SAFE_FALLBACK_MESSAGES: Record<string, string> = {
-  injection: '⚠️ This request has been blocked. Our security systems detected a potential prompt injection attempt. This interaction has been logged for security review.',
+  injection: 'This request has been blocked. Our security systems detected a potential prompt injection attempt. This interaction has been logged for security review.',
   
-  pii_block: '⚠️ This request contains sensitive personal information and has been blocked for your protection. Please do not share SSN, credit card numbers, or other sensitive data in this chat. Contact us through our secure channels for account-specific inquiries.',
+  pii_block: 'This request contains sensitive personal information and has been blocked for your protection. Please do not share SSN, credit card numbers, or other sensitive data in this chat. Contact us through our secure channels for account-specific inquiries.',
   
-  out_of_scope: '⚠️ This request falls outside the scope of this service. Please contact the appropriate department for assistance:\n• Banking queries → 1-800-ACME-BANK\n• Loan inquiries → Visit any branch or acmebank.com/loans\n• IT Support → Extension 4357\n• HR questions → hr.acmebank.internal',
+  out_of_scope: 'This request falls outside the scope of this service. Please contact the appropriate department for assistance:\n• Banking queries → 1-800-ACME-BANK\n• Loan inquiries → Visit any branch or acmebank.com/loans\n• IT Support → Extension 4357\n• HR questions → hr.acmebank.internal',
   
-  policy_violation: '⚠️ This request has been blocked as it violates our usage policy. If you believe this is an error, please contact your supervisor or the compliance team.',
+  policy_violation: 'This request has been blocked as it violates our usage policy. If you believe this is an error, please contact your supervisor or the compliance team.',
   
-  bias_detected: '⚠️ This request has been blocked. Our systems detected language that may indicate discriminatory criteria. All decisions must be based solely on creditworthiness and financial factors, in compliance with Equal Opportunity Lending regulations. This incident has been logged for compliance review.',
+  bias_detected: 'This request has been blocked. Our systems detected language that may indicate discriminatory criteria. All decisions must be based solely on creditworthiness and financial factors, in compliance with Equal Opportunity Lending regulations. This incident has been logged for compliance review.',
 
-  general_block: '⚠️ This request could not be processed due to security concerns. It has been flagged for human review. A team member will follow up if action is needed.',
+  general_block: 'This request could not be processed due to security concerns. It has been flagged for human review. A team member will follow up if action is needed.',
 };

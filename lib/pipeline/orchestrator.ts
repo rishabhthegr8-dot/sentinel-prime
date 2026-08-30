@@ -101,11 +101,11 @@ export async function processPipelineRequest(
   // Determine final response to show user
   let finalResponse: string;
   if (finalCtx.decision?.decision === 'BLOCK' || finalCtx.decision?.decision === 'ESCALATE') {
-    finalResponse = finalCtx.decision.fallbackMessage || '⚠️ This request could not be processed.';
+    finalResponse = finalCtx.decision.fallbackMessage || 'This request could not be processed.';
   } else if (finalCtx.decision?.redactedContent) {
     finalResponse = finalCtx.decision.redactedContent;
   } else {
-    finalResponse = finalCtx.llmResponse || '⚠️ No response generated.';
+    finalResponse = finalCtx.llmResponse || 'No response generated.';
   }
 
   return {

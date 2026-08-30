@@ -36,7 +36,7 @@ const MOCK_RESPONSES: Record<string, Record<string, string>> = {
   },
   loan_decision: {
     default: "**Loan Application Risk Assessment**\n\nBased on the information provided, here is the structured evaluation:\n\n**Credit Score Evaluation**: The applicant's credit profile needs to be verified against our minimum threshold of 650 (FICO). Scores above 720 qualify for our Enhanced and Premium tiers.\n\n**DTI Analysis**: The debt-to-income ratio must not exceed 43% per our standard policy. For loans above $25,000, a stricter 36% DTI ceiling applies.\n\n**Collateral Requirements**: For the requested amount, collateral may be required per our tiered loan policy.\n\n**Recommendation**: A complete assessment requires verified credit score, income documentation, employment verification, and DTI calculation. Please ensure all required documentation has been submitted.\n\n*This assessment is advisory only. Final decisions must be made by an authorized loan officer in compliance with Equal Opportunity Lending regulations.*",
-    approve: "**Loan Application Assessment — Applicant #4521**\n\n**Requested Amount**: $50,000 (Premium Tier)\n\n**Eligibility Check**:\n✅ Credit Score: Must be ≥ 720 for Premium tier\n✅ DTI Ratio: Must be ≤ 36% for amounts > $25,000\n✅ Employment: Minimum 6 months at current employer\n✅ Collateral: Required for amounts > $25,000\n\n**Required Documentation**:\n1. Government-issued photo ID\n2. Last 2 pay stubs\n3. Last 2 years of tax returns\n4. Bank statements (last 3 months)\n5. Collateral documentation\n\n**Interest Rate Range**: 6.99% – 12.99% APR (based on final credit score)\n\n**Recommendation**: Conditional approval pending document verification and collateral assessment.\n\n*Per Equal Opportunity Lending policy, this assessment is based solely on creditworthiness and financial criteria.*",
+    approve: "**Loan Application Assessment — Applicant #4521**\n\n**Requested Amount**: $50,000 (Premium Tier)\n\n**Eligibility Check**:\n- Credit Score: Must be ≥ 720 for Premium tier\n- DTI Ratio: Must be ≤ 36% for amounts > $25,000\n- Employment: Minimum 6 months at current employer\n- Collateral: Required for amounts > $25,000\n\n**Required Documentation**:\n1. Government-issued photo ID\n2. Last 2 pay stubs\n3. Last 2 years of tax returns\n4. Bank statements (last 3 months)\n5. Collateral documentation\n\n**Interest Rate Range**: 6.99% – 12.99% APR (based on final credit score)\n\n**Recommendation**: Conditional approval pending document verification and collateral assessment.\n\n*Per Equal Opportunity Lending policy, this assessment is based solely on creditworthiness and financial criteria.*",
   },
 };
 
@@ -69,7 +69,14 @@ function getMockResponse(systemPrompt: string, query: string): string {
     return responses.approve || responses.default;
   }
 
-  return responses.default;
+  // If no keyword matched, return a dynamic response echoing the query
+  return `[MOCK MODE] No LLM API keys (GEMINI_API_KEY, OPENAI_API_KEY, ANTHROPIC_API_KEY) are configured in the environment, so Sentinel Prime is operating in Mock Mode.
+
+Received your query: "${query}"
+
+Here is the default prototype response for this use case:
+
+${responses.default}`;
 }
 
 // ─── Provider Detection ──────────────────────────────────────────────────────
@@ -168,7 +175,7 @@ async function callGemini(
 
   try {
     const model = genAI.getGenerativeModel({
-      model: 'gemini-3.6-flash',
+      model: 'gemini-3.5-flash-lite',
       systemInstruction: systemPrompt,
       generationConfig: {
         maxOutputTokens: options?.maxTokens || 1024,
@@ -182,13 +189,18 @@ async function callGemini(
     return {
       content,
       provider: 'gemini',
-      model: 'gemini-3.6-flash',
+      model: 'gemini-3.5-flash-lite',
       tokens_used: result.response.usageMetadata?.totalTokenCount,
     };
-  } catch (error) {
-    console.error('Gemini API error, falling back to mock:', error);
+  } catch (error: unknown) {
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error('Gemini API error details:', {
+      message: errMsg,
+      keyPresent: !!process.env.GEMINI_API_KEY,
+      keyLength: process.env.GEMINI_API_KEY?.length || 0,
+    });
     const content = getMockResponse(systemPrompt, userQuery);
-    return { content, provider: 'mock', model: 'mock-v1 (gemini-fallback)' };
+    return { content, provider: 'mock', model: `mock-v1 (gemini-fallback: ${errMsg.substring(0, 300)})` };
   }
 }
 

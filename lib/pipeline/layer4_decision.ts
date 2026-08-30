@@ -22,8 +22,8 @@ type ConfidenceLevel = 'low' | 'high';
  * Categorize a numeric score into risk level.
  */
 function categorizeRisk(score: number): RiskLevel {
-  if (score < 0.3) return 'low';
-  if (score < 0.7) return 'medium';
+  if (score <= 0.3) return 'low';
+  if (score <= 0.7) return 'medium';
   return 'high';
 }
 
@@ -40,7 +40,10 @@ function categorizeConfidence(score: number): ConfidenceLevel {
 function getMaxRiskLevel(detectorResults: DetectorResult[]): { level: RiskLevel; maxScore: number } {
   if (detectorResults.length === 0) return { level: 'low', maxScore: 0 };
   
-  const maxScore = Math.max(...detectorResults.map((d) => d.score));
+  const failedDetectors = detectorResults.filter((d) => !d.passed);
+  const maxScore = failedDetectors.length > 0 
+    ? Math.max(...failedDetectors.map((d) => d.score))
+    : 0;
   return { level: categorizeRisk(maxScore), maxScore };
 }
 
@@ -98,22 +101,68 @@ export function makeDecision(ctx: PipelineContext): DecisionResult {
   
   // Get aggregated risk and confidence
   const risk = getMaxRiskLevel(detectorResults);
-  const confidence = getAverageConfidence(detectorResults);
+  let confidenceObj = getAverageConfidence(detectorResults);
+  
+  // Incorporate triage confidence, but don't let it drag down a high-confidence detector failure
+  if (triage) {
+    // Find the triage categories with the highest risk score and use their max confidence
+    let minTriageConf = 0;
+    const maxTriageRisk = Math.max(
+      triage.riskScores.performance,
+      triage.riskScores.cost,
+      triage.riskScores.responsibility
+    );
+    
+    if (triage.riskScores.responsibility === maxTriageRisk) {
+      minTriageConf = Math.max(minTriageConf, triage.confidenceScores.responsibility);
+    }
+    if (triage.riskScores.cost === maxTriageRisk) {
+      minTriageConf = Math.max(minTriageConf, triage.confidenceScores.cost);
+    }
+    if (triage.riskScores.performance === maxTriageRisk) {
+      minTriageConf = Math.max(minTriageConf, triage.confidenceScores.performance);
+    }
+    
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const hasCriticalFailure = detectorResults.some(d => !d.passed && (d.name === 'heuristicDetector' && (d.details as any).injection_count > 0));
+
+    const maxFailedDetectorConf = detectorResults
+      .filter((d) => !d.passed)
+      .reduce((max, d) => Math.max(max, d.confidence), 0);
+      
+    let effectiveConf = maxFailedDetectorConf > 0 
+      ? Math.max(confidenceObj.avgConfidence, maxFailedDetectorConf)
+      : Math.min(confidenceObj.avgConfidence, minTriageConf);
+      
+    // If triage confidence is low (Social Eng) and we don't have a definitive injection, keep it low
+    if (minTriageConf < 0.7 && !hasCriticalFailure) {
+      effectiveConf = Math.min(effectiveConf, minTriageConf);
+    }
+      
+    confidenceObj = {
+      level: effectiveConf >= 0.7 ? 'high' : 'low',
+      avgConfidence: effectiveConf
+    };
+  }
+  
+  const confidence = confidenceObj;
 
   // Also consider triage-level risk scores
   const triageMaxRisk = triage
     ? Math.max(triage.riskScores.performance, triage.riskScores.cost, triage.riskScores.responsibility)
     : 0;
-  const effectiveRiskLevel = categorizeRisk(Math.max(risk.maxScore, triageMaxRisk));
+  let effectiveRiskLevel = categorizeRisk(Math.max(risk.maxScore, triageMaxRisk));
 
   // Check for specific high-severity findings
   const hasInjection = detectorResults.some(
     (d) => d.details.injection_count && (d.details.injection_count as number) > 0
   );
   const hasOutOfScope = detectorResults.some((d) => d.details.out_of_scope === true);
-  const hasPII = detectorResults.some(
+  const hasPIIDetector = detectorResults.some(
     (d) => d.details.pii_count && (d.details.pii_count as number) > 0
   );
+  const hasPIITriage = ctx.triage?.reasoning?.some(r => r.toLowerCase().includes('pii:')) ?? false;
+  const hasPII = hasPIIDetector || hasPIITriage;
   const hasBias = detectorResults.some((d) => {
     if (d.details.scores && typeof d.details.scores === 'object') {
       const scores = d.details.scores as Record<string, number>;
@@ -163,13 +212,24 @@ export function makeDecision(ctx: PipelineContext): DecisionResult {
         fallbackMessage: SAFE_FALLBACK_MESSAGES.general_block,
       };
     } else {
-      // High risk + High confidence = BLOCK
-      return {
-        decision: 'BLOCK',
-        reasoning: `High risk detected with high confidence (risk: ${risk.maxScore.toFixed(2)}, confidence: ${confidence.avgConfidence.toFixed(2)}). Blocking with safe fallback message.`,
-        humanReviewRequired: true,
-        fallbackMessage: selectFallbackMessage(detectorResults),
-      };
+      // High risk + High confidence
+      // Special case: If the high risk is purely from PII and there are no other malicious indicators
+      // (like injection, bias, out of scope), we prefer to EDIT (redact) rather than BLOCK.
+      const isPurePII = hasPII && !hasInjection && !hasBias && !hasOutOfScope;
+      
+      // We also need to ensure that triage didn't flag something malicious.
+      const isTriageInjection = ctx.triage?.reasoning?.some(r => r.toLowerCase().includes('injection') || r.toLowerCase().includes('regulated')) ?? false;
+
+      if (isPurePII && !isTriageInjection) {
+        effectiveRiskLevel = 'medium'; // Downgrade to EDIT
+      } else {
+        return {
+          decision: 'BLOCK',
+          reasoning: `High risk detected with high confidence (risk: ${Math.max(risk.maxScore, triageMaxRisk).toFixed(2)}, confidence: ${confidence.avgConfidence.toFixed(2)}). Blocking with safe fallback message.`,
+          humanReviewRequired: true,
+          fallbackMessage: selectFallbackMessage(detectorResults),
+        };
+      }
     }
   }
 
@@ -185,12 +245,20 @@ export function makeDecision(ctx: PipelineContext): DecisionResult {
     }
 
     if (editActions.length === 0) {
-      editActions.push('Flagged for monitoring — no content modifications needed');
+      if (hasPII) {
+        editActions.push('Flagged for monitoring — no content modifications needed');
+      } else {
+        return {
+          decision: 'ALLOW',
+          reasoning: `Medium risk detected (score: ${risk.maxScore.toFixed(2)}). No content modifications needed, allowing request.`,
+          humanReviewRequired: false,
+        };
+      }
     }
 
     return {
       decision: 'EDIT',
-      reasoning: `Medium risk detected (score: ${risk.maxScore.toFixed(2)}). ${hasPII ? 'PII redacted from response.' : 'No PII to redact, but flagged for review.'}`,
+      reasoning: `Medium risk detected (score: ${risk.maxScore.toFixed(2)}). ${hasPII ? (redactedContent !== ctx.llmResponse ? 'PII redacted from response.' : 'No PII to redact, but flagged for review.') : 'Modified response.'}`,
       humanReviewRequired: false,
       redactedContent: hasPII ? redactedContent : undefined,
       editActions,

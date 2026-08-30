@@ -28,32 +28,32 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#0a0f1e] text-gray-100 min-h-screen`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-[#080808] text-[#f5f5f5] min-h-screen`}
       >
         {/* Navigation Bar */}
-        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-[#0a0f1e]/80 backdrop-blur-xl">
-          <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-3 group">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-lg shadow-cyan-500/20 group-hover:shadow-cyan-500/40 transition-shadow">
+        <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/5 bg-[#080808]">
+          <div className="max-w-[900px] mx-auto px-6 h-14 flex items-center justify-between">
+            <Link href="/" className="flex items-center gap-2.5 group">
+              <span className="text-sm font-mono font-bold tracking-tight text-[#f5f5f5] uppercase">
                 SP
-              </div>
-              <span className="text-lg font-semibold tracking-tight">
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">
+              </span>
+              <span className="text-sm font-medium tracking-tight">
+                <span className="text-[#f5f5f5]">
                   Sentinel
                 </span>{" "}
-                <span className="text-gray-300">Prime</span>
+                <span className="text-[#888888]">Prime</span>
               </span>
             </Link>
             <div className="flex items-center gap-1">
               <Link
                 href="/"
-                className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/5 transition-all"
+                className="px-3 py-1.5 text-xs font-medium text-[#888888] hover:text-[#f5f5f5] transition-colors duration-150"
               >
                 Demo
               </Link>
               <Link
                 href="/dashboard"
-                className="px-4 py-2 text-sm font-medium text-gray-300 hover:text-white rounded-lg hover:bg-white/5 transition-all"
+                className="px-3 py-1.5 text-xs font-medium text-[#888888] hover:text-[#f5f5f5] transition-colors duration-150"
               >
                 Dashboard
               </Link>
@@ -62,7 +62,7 @@ export default function RootLayout({
         </nav>
 
         {/* Main Content */}
-        <main className="pt-16">{children}</main>
+        <main className="pt-14">{children}</main>
       </body>
     </html>
   );

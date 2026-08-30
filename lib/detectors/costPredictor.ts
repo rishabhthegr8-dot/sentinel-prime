@@ -88,7 +88,7 @@ export async function runCostPredictor(query: string): Promise<{
 
   const detectorResult: DetectorResult = {
     name: 'costPredictor',
-    passed: !isExpensive,
+    passed: true, // Expensive intent is not a security failure, just a trigger for cost reduction
     score: riskScore,
     confidence: 0.85, // High confidence — keyword matching is reliable
     latency_ms: Math.round(latency * 100) / 100,

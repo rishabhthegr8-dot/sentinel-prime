@@ -61,63 +61,57 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-6 py-12">
+      <div className="max-w-[900px] mx-auto px-6 py-12">
         <div className="flex items-center justify-center gap-3 py-20">
-          <div className="w-8 h-8 rounded-full border-2 border-cyan-500/30 border-t-cyan-400 animate-spin" />
-          <span className="text-gray-400">Loading dashboard...</span>
+          <div className="w-6 h-6 rounded-full border border-white/10 border-t-[#f5f5f5] animate-spin" />
+          <span className="text-[#555555] text-xs font-mono uppercase tracking-widest">Loading...</span>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <div className="max-w-[900px] mx-auto px-6 py-8 space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-100">Audit Dashboard</h1>
-        <p className="text-sm text-gray-400 mt-1">
+        <h1 className="text-xl font-bold text-[#f5f5f5]">Audit Dashboard</h1>
+        <p className="text-[10px] text-[#555555] mt-1 font-mono uppercase tracking-widest">
           Layer 6 — Immutable audit log with Layer 7 calibration feedback
         </p>
       </div>
 
       {/* Stats Cards */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <StatCard
             label="Total Requests"
             value={stats.total_requests.toString()}
-            icon="📊"
           />
           <StatCard
             label="Green Path"
             value={stats.requests_by_path.green.toString()}
             subValue={stats.total_requests > 0 ? `${((stats.requests_by_path.green / stats.total_requests) * 100).toFixed(0)}%` : '0%'}
-            color="emerald"
-            icon="🟢"
+            color="green"
           />
           <StatCard
             label="Yellow Path"
             value={stats.requests_by_path.yellow.toString()}
             subValue={stats.total_requests > 0 ? `${((stats.requests_by_path.yellow / stats.total_requests) * 100).toFixed(0)}%` : '0%'}
             color="amber"
-            icon="🟡"
           />
           <StatCard
             label="Red Path"
             value={stats.requests_by_path.red.toString()}
             subValue={stats.total_requests > 0 ? `${((stats.requests_by_path.red / stats.total_requests) * 100).toFixed(0)}%` : '0%'}
-            color="rose"
-            icon="🔴"
+            color="red"
           />
           <StatCard
             label="Block Rate"
             value={`${(stats.block_rate * 100).toFixed(1)}%`}
-            icon="🛡️"
           />
           <StatCard
             label="Pending Review"
             value={stats.flagged_for_review.toString()}
-            icon="⚡"
             highlight={stats.flagged_for_review > 0}
           />
         </div>
@@ -125,32 +119,31 @@ export default function DashboardPage() {
 
       {/* Latency & Decision Stats */}
       {stats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Avg Latency by Path */}
           <div className="glass-card p-5">
-            <h3 className="text-sm font-semibold text-gray-300 mb-4">Avg Latency by Path</h3>
+            <h3 className="text-[10px] font-medium text-[#555555] mb-4 uppercase tracking-widest">Avg Latency by Path</h3>
             <div className="space-y-3">
               {(['green', 'yellow', 'red'] as const).map((path) => {
                 const latency = stats.avg_latency_by_path[path];
                 const maxLatency = Math.max(...Object.values(stats.avg_latency_by_path), 1);
                 const colors = {
-                  green: 'from-emerald-400 to-emerald-500',
-                  yellow: 'from-amber-400 to-amber-500',
-                  red: 'from-rose-400 to-rose-500',
+                  green: 'bg-[#22c55e]',
+                  yellow: 'bg-[#f59e0b]',
+                  red: 'bg-[#ef4444]',
                 };
                 return (
                   <div key={path} className="flex items-center gap-3">
-                    <span className="text-xs text-gray-400 w-14 capitalize">{path}</span>
-                    <div className="flex-1 h-5 bg-white/5 rounded-lg overflow-hidden">
+                    <span className="text-[10px] text-[#555555] w-14 capitalize font-mono">{path}</span>
+                    <div className="flex-1 h-1 bg-white/5 overflow-hidden">
                       <div
-                        className={`h-full bg-gradient-to-r ${colors[path]} rounded-lg flex items-center justify-end px-2 transition-all duration-700`}
+                        className={`h-full ${colors[path]} transition-all duration-700`}
                         style={{ width: `${Math.max(5, (latency / maxLatency) * 100)}%` }}
-                      >
-                        <span className="text-[10px] font-mono text-white/90">
-                          {latency}ms
-                        </span>
-                      </div>
+                      />
                     </div>
+                    <span className="text-xs font-mono text-[#888888] w-16 text-right">
+                      {latency}ms
+                    </span>
                   </div>
                 );
               })}
@@ -159,20 +152,20 @@ export default function DashboardPage() {
 
           {/* Decision Distribution */}
           <div className="glass-card p-5">
-            <h3 className="text-sm font-semibold text-gray-300 mb-4">Decision Distribution</h3>
+            <h3 className="text-[10px] font-medium text-[#555555] mb-4 uppercase tracking-widest">Decision Distribution</h3>
             <div className="grid grid-cols-2 gap-3">
               {(['allow', 'edit', 'block', 'escalate'] as const).map((d) => {
                 const count = stats.decisions[d];
                 const colors = {
-                  allow: 'text-emerald-400 bg-emerald-500/10',
-                  edit: 'text-amber-400 bg-amber-500/10',
-                  block: 'text-rose-400 bg-rose-500/10',
-                  escalate: 'text-orange-400 bg-orange-500/10',
+                  allow: 'text-[#f5f5f5] border-white/5',
+                  edit: 'text-[#f59e0b] border-[#f59e0b]/10',
+                  block: 'text-[#ef4444] border-[#ef4444]/10',
+                  escalate: 'text-[#ef4444] border-[#ef4444]/10',
                 };
                 return (
-                  <div key={d} className={`rounded-lg p-3 ${colors[d]}`}>
-                    <p className="text-2xl font-bold">{count}</p>
-                    <p className="text-xs uppercase font-semibold tracking-wider mt-1">{d}</p>
+                  <div key={d} className={`rounded-lg p-3 bg-white/[0.02] border ${colors[d]}`}>
+                    <p className="text-2xl font-mono font-bold">{count}</p>
+                    <p className="text-[10px] uppercase font-mono font-medium tracking-widest mt-1">{d}</p>
                   </div>
                 );
               })}
@@ -184,42 +177,42 @@ export default function DashboardPage() {
       {/* Calibration Stats (Layer 7) */}
       {calibration.length > 0 && (
         <div className="glass-card p-5">
-          <h3 className="text-sm font-semibold text-gray-300 mb-4 flex items-center gap-2">
-            <span>📐</span> Calibration Stats (Layer 7 — Feedback Loop)
+          <h3 className="text-[10px] font-medium text-[#555555] mb-4 uppercase tracking-widest">
+            Calibration Stats — Layer 7 Feedback Loop
           </h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {calibration.map((cal) => (
-              <div key={cal.use_case} className="glass-card-sm p-4">
-                <p className="text-xs font-semibold text-gray-300 mb-3 capitalize">
+              <div key={cal.use_case} className="glass-card p-4">
+                <p className="text-[10px] font-mono font-medium text-[#888888] mb-3 capitalize">
                   {cal.use_case.replace('_', ' ')}
                 </p>
                 <div className="grid grid-cols-2 gap-2 text-center">
-                  <div className="bg-white/5 rounded-lg p-2">
-                    <p className="text-lg font-bold text-gray-200">{cal.total_flagged}</p>
-                    <p className="text-[10px] text-gray-500">Flagged</p>
+                  <div className="bg-white/[0.02] rounded-lg p-2">
+                    <p className="text-lg font-mono font-bold text-[#f5f5f5]">{cal.total_flagged}</p>
+                    <p className="text-[10px] text-[#555555] font-mono uppercase tracking-widest">Flagged</p>
                   </div>
-                  <div className="bg-white/5 rounded-lg p-2">
-                    <p className="text-lg font-bold text-gray-200">{cal.reviewed}</p>
-                    <p className="text-[10px] text-gray-500">Reviewed</p>
+                  <div className="bg-white/[0.02] rounded-lg p-2">
+                    <p className="text-lg font-mono font-bold text-[#f5f5f5]">{cal.reviewed}</p>
+                    <p className="text-[10px] text-[#555555] font-mono uppercase tracking-widest">Reviewed</p>
                   </div>
-                  <div className="bg-emerald-500/10 rounded-lg p-2">
-                    <p className="text-lg font-bold text-emerald-400">
+                  <div className="bg-[#22c55e]/5 rounded-lg p-2">
+                    <p className="text-lg font-mono font-bold text-[#22c55e]">
                       {cal.reviewed > 0 ? `${(cal.true_positive_rate * 100).toFixed(0)}%` : '—'}
                     </p>
-                    <p className="text-[10px] text-emerald-500">True Positive</p>
+                    <p className="text-[10px] text-[#22c55e]/60 font-mono uppercase tracking-widest">True +</p>
                   </div>
-                  <div className="bg-amber-500/10 rounded-lg p-2">
-                    <p className="text-lg font-bold text-amber-400">
+                  <div className="bg-[#f59e0b]/5 rounded-lg p-2">
+                    <p className="text-lg font-mono font-bold text-[#f59e0b]">
                       {cal.reviewed > 0 ? `${(cal.false_positive_rate * 100).toFixed(0)}%` : '—'}
                     </p>
-                    <p className="text-[10px] text-amber-500">False Positive</p>
+                    <p className="text-[10px] text-[#f59e0b]/60 font-mono uppercase tracking-widest">False +</p>
                   </div>
                 </div>
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-gray-600 mt-3">
-            💡 In production, false positive rates would feed back into triage threshold calibration via ML retraining.
+          <p className="text-[10px] text-[#555555] mt-3 font-mono">
+            In production, false positive rates feed back into triage threshold calibration via ML retraining.
           </p>
         </div>
       )}
@@ -232,12 +225,12 @@ export default function DashboardPage() {
             placeholder="Search queries..."
             value={filters.search}
             onChange={(e) => setFilters((f) => ({ ...f, search: e.target.value }))}
-            className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-gray-200 placeholder-gray-500 focus:outline-none focus:border-cyan-500/30 w-48"
+            className="px-3 py-1.5 bg-white/[0.02] border border-white/5 rounded-lg text-xs text-[#f5f5f5] placeholder-[#555555] focus:outline-none focus:border-white/15 w-48 font-mono transition-colors duration-150"
           />
           <select
             value={filters.use_case}
             onChange={(e) => setFilters((f) => ({ ...f, use_case: e.target.value }))}
-            className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-cyan-500/30"
+            className="px-3 py-1.5 bg-white/[0.02] border border-white/5 rounded-lg text-xs text-[#888888] focus:outline-none focus:border-white/15 font-mono transition-colors duration-150"
           >
             <option value="">All Use Cases</option>
             <option value="hr_copilot">HR Helpdesk</option>
@@ -247,7 +240,7 @@ export default function DashboardPage() {
           <select
             value={filters.risk_path}
             onChange={(e) => setFilters((f) => ({ ...f, risk_path: e.target.value }))}
-            className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-cyan-500/30"
+            className="px-3 py-1.5 bg-white/[0.02] border border-white/5 rounded-lg text-xs text-[#888888] focus:outline-none focus:border-white/15 font-mono transition-colors duration-150"
           >
             <option value="">All Paths</option>
             <option value="green">Green</option>
@@ -257,7 +250,7 @@ export default function DashboardPage() {
           <select
             value={filters.decision}
             onChange={(e) => setFilters((f) => ({ ...f, decision: e.target.value }))}
-            className="px-3 py-1.5 bg-white/5 border border-white/10 rounded-lg text-sm text-gray-300 focus:outline-none focus:border-cyan-500/30"
+            className="px-3 py-1.5 bg-white/[0.02] border border-white/5 rounded-lg text-xs text-[#888888] focus:outline-none focus:border-white/15 font-mono transition-colors duration-150"
           >
             <option value="">All Decisions</option>
             <option value="ALLOW">Allow</option>
@@ -267,9 +260,9 @@ export default function DashboardPage() {
           </select>
           <button
             onClick={() => { setFilters({ use_case: '', risk_path: '', decision: '', search: '' }); }}
-            className="px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200 transition-colors"
+            className="px-3 py-1.5 text-[10px] text-[#555555] hover:text-[#888888] transition-colors duration-150 font-mono uppercase tracking-widest"
           >
-            Clear filters
+            Clear
           </button>
         </div>
       </div>
@@ -284,32 +277,35 @@ function StatCard({
   label,
   value,
   subValue,
-  icon,
   color,
   highlight,
 }: {
   label: string;
   value: string;
   subValue?: string;
-  icon: string;
   color?: string;
   highlight?: boolean;
 }) {
+  const dotColor = color === 'green' ? 'bg-[#22c55e]' :
+                   color === 'amber' ? 'bg-[#f59e0b]' :
+                   color === 'red' ? 'bg-[#ef4444]' : '';
+
+  const textColor = color === 'green' ? 'text-[#22c55e]' :
+                    color === 'amber' ? 'text-[#f59e0b]' :
+                    color === 'red' ? 'text-[#ef4444]' :
+                    'text-[#888888]';
+
   return (
-    <div className={`glass-card p-4 ${highlight ? 'border-orange-500/30' : ''}`}>
+    <div className={`glass-card p-4 ${highlight ? 'border-[#ef4444]/20' : ''}`}>
       <div className="flex items-center justify-between mb-2">
-        <span className="text-lg">{icon}</span>
+        {dotColor && <span className={`w-2 h-2 rounded-full ${dotColor}`} />}
+        {!dotColor && <span />}
         {subValue && (
-          <span className={`text-xs font-mono ${
-            color === 'emerald' ? 'text-emerald-400' :
-            color === 'amber' ? 'text-amber-400' :
-            color === 'rose' ? 'text-rose-400' :
-            'text-gray-400'
-          }`}>{subValue}</span>
+          <span className={`text-[10px] font-mono ${textColor}`}>{subValue}</span>
         )}
       </div>
-      <p className="text-2xl font-bold text-gray-100">{value}</p>
-      <p className="text-xs text-gray-500 mt-1">{label}</p>
+      <p className="text-2xl font-mono font-bold text-[#f5f5f5]">{value}</p>
+      <p className="text-[10px] text-[#555555] mt-1 font-mono uppercase tracking-widest">{label}</p>
     </div>
   );
 }

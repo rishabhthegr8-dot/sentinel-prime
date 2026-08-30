@@ -24,40 +24,40 @@ function getStepStatusIcon(status: string): string {
   switch (status) {
     case 'completed': return '✓';
     case 'running': return '⟳';
-    case 'skipped': return '⛔';
-    case 'blocked': return '🚫';
+    case 'skipped': return '—';
+    case 'blocked': return '✕';
     default: return '○';
   }
 }
 
 function getStepStatusColor(status: string): string {
   switch (status) {
-    case 'completed': return 'text-emerald-400 bg-emerald-500/20 border-emerald-500/30';
-    case 'running': return 'text-cyan-400 bg-cyan-500/20 border-cyan-500/30';
-    case 'skipped': return 'text-gray-500 bg-gray-500/20 border-gray-500/30';
-    case 'blocked': return 'text-rose-400 bg-rose-500/20 border-rose-500/30';
-    default: return 'text-gray-500 bg-gray-500/20 border-gray-500/30';
+    case 'completed': return 'text-[#f5f5f5] border-white/20';
+    case 'running': return 'text-[#f5f5f5] border-white/20';
+    case 'skipped': return 'text-[#555555] border-white/5';
+    case 'blocked': return 'text-[#ef4444] border-[#ef4444]/20';
+    default: return 'text-[#555555] border-white/5';
   }
 }
 
 function RiskScoreBar({ label, score, confidence }: { label: string; score: number; confidence: number }) {
   const getColor = (s: number) => {
-    if (s < 0.3) return 'from-emerald-400 to-emerald-500';
-    if (s < 0.7) return 'from-amber-400 to-amber-500';
-    return 'from-rose-400 to-rose-500';
+    if (s < 0.3) return 'bg-[#22c55e]';
+    if (s < 0.7) return 'bg-[#f59e0b]';
+    return 'bg-[#ef4444]';
   };
 
   return (
     <div className="flex items-center gap-3">
-      <span className="text-xs text-gray-400 w-28 text-right">{label}</span>
+      <span className="text-[10px] text-[#555555] w-28 text-right uppercase tracking-widest font-medium">{label}</span>
       <div className="flex-1 score-bar">
         <div
-          className={`score-bar-fill bg-gradient-to-r ${getColor(score)}`}
+          className={`score-bar-fill ${getColor(score)}`}
           style={{ width: `${score * 100}%` }}
         />
       </div>
-      <span className="text-xs font-mono text-gray-300 w-10">{score.toFixed(2)}</span>
-      <span className="text-[10px] text-gray-500 w-14">conf: {(confidence * 100).toFixed(0)}%</span>
+      <span className="text-sm font-mono font-bold text-[#f5f5f5] w-12 text-right">{score.toFixed(2)}</span>
+      <span className="text-[10px] text-[#555555] w-12 font-mono">{(confidence * 100).toFixed(0)}%</span>
     </div>
   );
 }
@@ -93,26 +93,26 @@ export default function PipelineVisualizer({ result }: PipelineVisualizerProps) 
 
   return (
     <div className="space-y-6">
-      {/* Triage Result Banner */}
+      {/* Triage Result */}
       <div className="glass-card p-5 step-enter">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
-            <div className={`w-3 h-3 rounded-full ${
-              result.triage.assignedPath === 'green' ? 'bg-emerald-400' :
-              result.triage.assignedPath === 'yellow' ? 'bg-amber-400' :
-              'bg-rose-400'
-            } shadow-lg`} />
-            <h3 className="text-sm font-semibold text-gray-200">Risk Triage Complete</h3>
-            <span className="text-xs text-gray-500 font-mono">
+            <div className={`w-2 h-2 rounded-full ${
+              result.triage.assignedPath === 'green' ? 'bg-[#22c55e]' :
+              result.triage.assignedPath === 'yellow' ? 'bg-[#f59e0b]' :
+              'bg-[#ef4444]'
+            }`} />
+            <h3 className="text-[10px] font-medium text-[#555555] uppercase tracking-widest">Risk Triage</h3>
+            <span className="text-[10px] text-[#555555] font-mono">
               {result.triage.triage_latency_ms.toFixed(2)}ms
             </span>
           </div>
-          <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider ${getPathBadgeClass(result.triage.assignedPath)}`}>
+          <span className={`px-3 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-widest ${getPathBadgeClass(result.triage.assignedPath)}`}>
             {result.triage.assignedPath} path
           </span>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           <RiskScoreBar
             label="Performance"
             score={result.triage.riskScores.performance}
@@ -131,10 +131,10 @@ export default function PipelineVisualizer({ result }: PipelineVisualizerProps) 
         </div>
 
         {result.triage.reasoning.length > 0 && (
-          <div className="mt-3 pt-3 border-t border-white/5">
+          <div className="mt-4 pt-4 border-t border-white/5">
             <div className="flex flex-wrap gap-1.5">
               {result.triage.reasoning.slice(0, -1).map((reason, idx) => (
-                <span key={idx} className="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-gray-400">
+                <span key={idx} className="text-[10px] px-2 py-0.5 rounded bg-white/[0.03] text-[#555555] font-mono">
                   {reason}
                 </span>
               ))}
@@ -143,43 +143,40 @@ export default function PipelineVisualizer({ result }: PipelineVisualizerProps) 
         )}
       </div>
 
-      {/* Execution Steps */}
+      {/* Execution Steps — Vertical Timeline */}
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-gray-400 flex items-center gap-2">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
+        <h3 className="text-[10px] font-medium text-[#555555] uppercase tracking-widest flex items-center gap-2 mb-3">
           Pipeline Execution — {result.triage.assignedPath.toUpperCase()} Path
         </h3>
 
-        <div className="relative pl-6">
+        <div className="relative pl-8">
           {/* Vertical connector line */}
           <div className="absolute left-[11px] top-2 bottom-2 pipeline-connector" />
 
-          <div className="space-y-2">
+          <div className="space-y-1">
             {result.executionTrace.map((step, idx) => (
               idx < visibleSteps && (
                 <div
                   key={idx}
-                  className="relative step-enter glass-card-sm p-3"
-                  style={{ animationDelay: `${idx * 100}ms` }}
+                  className="relative step-enter glass-card p-3"
+                  style={{ animationDelay: `${idx * 50}ms` }}
                 >
                   {/* Step dot */}
-                  <div className={`absolute -left-6 top-3.5 w-[22px] h-[22px] rounded-full border-2 flex items-center justify-center text-[10px] ${getStepStatusColor(step.status)}`}>
+                  <div className={`absolute -left-8 top-3 w-[22px] h-[22px] rounded-full border flex items-center justify-center text-[10px] font-mono bg-[#080808] ${getStepStatusColor(step.status)}`}>
                     {getStepStatusIcon(step.status)}
                   </div>
 
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-semibold text-gray-200">{step.label}</span>
+                        <span className="text-[10px] font-mono font-medium text-[#f5f5f5] uppercase tracking-wider">{step.label}</span>
                         {step.duration_ms > 0 && (
-                          <span className="text-[10px] font-mono text-gray-500">
+                          <span className="text-[10px] font-mono text-[#555555]">
                             {step.duration_ms}ms
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-gray-400 mt-0.5 leading-relaxed">{step.description}</p>
+                      <p className="text-[10px] text-[#555555] mt-0.5 leading-relaxed">{step.description}</p>
                     </div>
                   </div>
                 </div>
@@ -211,41 +208,39 @@ export default function PipelineVisualizer({ result }: PipelineVisualizerProps) 
       {showResponse && (
         <div className="glass-card p-5 step-enter">
           <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-semibold text-gray-300 flex items-center gap-2">
-              {result.decision.decision === 'BLOCK' || result.decision.decision === 'ESCALATE' ? (
-                <>🚫 Fallback Response</>
-              ) : (
-                <>💬 AI Response</>
-              )}
+            <h3 className="text-[10px] font-medium text-[#555555] uppercase tracking-widest">
+              {result.decision.decision === 'BLOCK' || result.decision.decision === 'ESCALATE'
+                ? 'Fallback Response'
+                : 'AI Response'}
             </h3>
-            <div className="flex items-center gap-3 text-xs text-gray-500">
+            <div className="flex items-center gap-3 text-[10px] text-[#555555] font-mono">
               {result.llmCalled ? (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#22c55e]" />
                   LLM called
                 </span>
               ) : (
-                <span className="flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-rose-400" />
+                <span className="flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ef4444]" />
                   LLM not called
                 </span>
               )}
-              <span className="font-mono">{result.total_latency_ms}ms total</span>
+              <span>{result.total_latency_ms}ms total</span>
             </div>
           </div>
-          <div className={`prose prose-sm prose-invert max-w-none text-sm leading-relaxed whitespace-pre-wrap ${
+          <div className={`text-sm leading-relaxed whitespace-pre-wrap ${
             result.decision.decision === 'BLOCK' || result.decision.decision === 'ESCALATE'
-              ? 'text-rose-300/90'
-              : 'text-gray-300'
+              ? 'text-[#ef4444]/80'
+              : 'text-[#888888]'
           }`}>
             {result.response}
           </div>
           {result.decision.editActions && result.decision.editActions.length > 0 && (
             <div className="mt-3 pt-3 border-t border-white/5">
-              <p className="text-xs font-medium text-amber-400 mb-1">Edits Applied:</p>
+              <p className="text-[10px] font-mono font-medium text-[#f59e0b] mb-1 uppercase tracking-widest">Edits Applied</p>
               <ul className="space-y-0.5">
                 {result.decision.editActions.map((action, idx) => (
-                  <li key={idx} className="text-xs text-gray-400">• {action}</li>
+                  <li key={idx} className="text-[10px] text-[#555555] font-mono">— {action}</li>
                 ))}
               </ul>
             </div>
